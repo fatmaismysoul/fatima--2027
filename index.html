@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فاطمة — 2027</title>
+  <style>
+    :root {
+      --bg1: #070916;
+      --bg2: #150d2b;
+      --card: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.16);
+      --text: #f7f5ff;
+      --muted: #cbc4e6;
+      --accent: #ff5d8f;
+      --gold: #ffd166;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top, var(--bg2), var(--bg1) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    canvas#fx {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 24px 16px 80px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+    .center { text-align: center; }
+    h1, h2 { font-weight: 700; margin-bottom: 10px; }
+    p.sub { color: var(--muted); font-size: 0.95rem; line-height: 1.7; }
+    .pin-inputs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 20px 0;
+      direction: ltr;
+    }
+    .pin-box {
+      width: 40px;
+      height: 50px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.35);
+      color: #fff;
+      font-size: 1.25rem;
+      text-align: center;
+      outline: none;
+    }
+    .pin-box:focus { border-color: var(--gold); }
+    .btn {
+      background: linear-gradient(135deg, var(--accent), #ff8fab);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .err { color: #ff8fa3; margin-top: 10px; min-height: 22px; font-size: 0.9rem; }
+    .hidden { display: none; }
+    .grid-timer {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .unit {
+      background: rgba(0,0,0,0.28);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 8px;
+      text-align: center;
+    }
+    .unit strong { display: block; font-size: 1.4rem; color: var(--gold); }
+    .unit span { font-size: 0.8rem; color: var(--muted); }
+    .letter {
+      white-space: pre-line;
+      line-height: 2;
+      font-size: 1.05rem;
+      color: #fff;
+    }
+    .heart-sky {
+      position: relative;
+      height: 310px;
+      margin: 16px 0;
+      border-radius: 20px;
+      background: rgba(0,0,0,0.25);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .star-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: none;
+      border: none;
+      font-size: 1.6rem;
+      cursor: pointer;
+      filter: grayscale(0.6) opacity(0.75);
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+    .star-btn.active {
+      filter: none;
+      transform: translate(-50%, -50%) scale(1.25);
+      text-shadow: 0 0 14px var(--gold);
+    }
+    .quote-box {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      font-size: 1rem;
+      color: var(--gold);
+    }
+    .player {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .disc {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffd166 0 18%, #221b3a 20% 68%, #ff5d8f 100%);
+      border: 2px solid rgba(255,255,255,0.25);
+      flex-shrink: 0;
+    }
+    .disc.spin { animation: spin 7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .player-meta { flex: 1; min-width: 180px; }
+    .player-meta small { color: var(--muted); display: block; margin-top: 4px; }
+    input[type="file"] { display: none; }
+    .file-lbl {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+
+  <div class="wrap">
+    <!-- 1. Lock Screen -->
+    <section id="lockScreen" class="card center">
+      <h1>2027 ✨</h1>
+      <p class="sub">أدخل الرمز السري لفتح الهدية (تاريخ ميلاد فاطمة: 26/08/2009)</p>
+      <div class="pin-inputs" id="pinInputs"></div>
+      <button class="btn" id="unlockBtn">فتح الهدية</button>
+      <div class="err" id="errMsg"></div>
+    </section>
+
+    <!-- Main Content -->
+    <main id="mainContent" class="hidden">
+      <!-- 2. Greeting -->
+      <section class="card center">
+        <p class="sub">كل عام وأنتِ بخير</p>
+        <h1>فاطمة — 2027 🎆</h1>
+        <p class="sub">26 أغسطس 2009 • بداية عام جديد مليء بالفرح</p>
+      </section>
+
+      <!-- 3. Timer -->
+      <section class="card">
+        <h2>العداد الزمني</h2>
+        <p class="sub">منذ يوم ميلادكِ (26/08/2009)</p>
+        <div class="grid-timer">
+          <div class="unit"><strong id="days">0</strong><span>أيام</span></div>
+          <div class="unit"><strong id="hours">0</strong><span>ساعات</span></div>
+          <div class="unit"><strong id="minutes">0</strong><span>دقائق</span></div>
+          <div class="unit"><strong id="seconds">0</strong><span>ثواني</span></div>
+        </div>
+      </section>
+
+      <!-- 4. Letter -->
+      <section class="card">
+        <h2>رسالتي لكِ</h2>
+        <div class="letter">مع بداية سنة جديدة، أبي أقولج إنج أجمل أقداري وأغلى من سكن قلبي، وإن كل سنة تمر علي وانتي فيها تظل لها مكانة غير عن كل السنين.
+
+ما أدري شنو مخبي لنا هالعام، ولا شنو الأيام كاتبه لنا، لكن أدري إن مكانج بقلبي ما يتغير، وإنج مو مجرد شخص أحبه، انتي أمنية أدعي ربي يجمعني فيها بالحلال، ووجهة قلب ما عرف غيرها.
+
+أتمنى هالسنة تكون عليج سنة فرح وراحة بال، ما تشوفين فيها إلا الأيام الحلوة، ولا يمس قلبج حزن ولا ضيقة.
+
+وإذا لي أمنية مع بداية هالسنة، فهي إن ربي يحفظج لي، ويكتب لج من الخير أكثر مما تتمنين، ويجمعني فيج بيوم ما نحتاج فيه نخبي مشاعرنا ولا نخاف من بكرة.
+
+كل عام وانتي أجمل من كل الأعوام، وكل عام وانتي بقلبي، ومهما تبدلت السنين وتغيرت الأيام، أحبج بنفس الشعور وأكثر. ❤️</div>
+      </section>
+
+      <!-- 5. Interactive Stars Heart -->
+      <section class="card">
+        <h2>سماء النجوم (<span id="starCount">0</span>/10)</h2>
+        <p class="sub">اضغطي على النجوم لتكوين القلب وقراءة الجمل</p>
+        <div class="heart-sky" id="heartSky"></div>
+        <div class="quote-box" id="quoteBox">اختر نجمة لتظهر لكِ رسالة ✨</div>
+      </section>
+
+      <!-- 6. Music Player -->
+      <section class="card">
+        <h2>المشغل</h2>
+        <div class="player">
+          <div class="disc" id="disc"></div>
+          <div class="player-meta">
+            <strong>حسين الغزال - كل عام حبك اظل</strong>
+            <small id="audioStatus">يرجى رفع song.mp3 في المستودع أو اختيار ملف من الجهاز</small>
+            <label class="file-lbl" for="audioFile">اختيار ملف الأغنية (MP3)</label>
+            <input type="file" id="audioFile" accept="audio/*" />
+          </div>
+          <button class="btn" id="playBtn">تشغيل</button>
+        </div>
+        <audio id="audioEl" src="song.mp3" loop preload="metadata"></audio>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SECRET = "26082009";
+    const pinContainer = document.getElementById("pinInputs");
+    const boxes = [];
+
+    for (let i = 0; i < SECRET.length; i++) {
+      const inp = document.createElement("input");
+      inp.type = "password";
+      inp.inputMode = "numeric";
+      inp.maxLength = 1;
+      inp.className = "pin-box";
+      inp.addEventListener("input", () => {
+        inp.value = inp.value.replace(/\D/g, "");
+        if (inp.value && i < boxes.length - 1) boxes[i + 1].focus();
+      });
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !inp.value && i > 0) boxes[i - 1].focus();
+        if (e.key === "Enter") unlock();
+      });
+      pinContainer.appendChild(inp);
+      boxes.push(inp);
+    }
+
+    const errMsg = document.getElementById("errMsg");
+    const lockScreen = document.getElementById("lockScreen");
+    const mainContent = document.getElementById("mainContent");
+
+    function unlock() {
+      const code = boxes.map(b => b.value).join("");
+      if (code === SECRET) {
+        lockScreen.classList.add("hidden");
+        mainContent.classList.remove("hidden");
+        startTimer();
+        burstFireworks(6);
+      } else {
+        errMsg.textContent = "الرمز غير صحيح — جرّب 26082009";
+      }
+    }
+    document.getElementById("unlockBtn").addEventListener("click", unlock);
+
+    function startTimer() {
+      const birth = new Date(2009, 7, 26, 0, 0, 0).getTime();
+      const tick = () => {
+        const diff = Math.max(0, Date.now() - birth);
+        document.getElementById("days").textContent = Math.floor(diff / 86400000).toLocaleString("en-US");
+        document.getElementById("hours").textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, "0");
+        document.getElementById("minutes").textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, "0");
+        document.getElementById("seconds").textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    const quotes = [
+      "كل عام وانتي حبيبتي وأغلى إنسانة سكنت قلبي.",
+      "سنة جديدة وانتي بقلبي نفس الغلا وأكثر.",
+      "ما أبي من هالسنة إلا أشوف الضحكة ما تفارق عيونج.",
+      "انتي أجمل جزء من أيامي وأحلى تفاصيل عمري.",
+      "مهما مرت السنين يبقى لج بقلبي مكان ما ياخذه أحد.",
+      "أحبج حب ما تنقصه المسافات ولا تغيره الأيام.",
+      "كل سنة وانتي الشخص اللي يهون علي ثقل هالدنيا.",
+      "عسى ربي يحفظج من كل ضيقة ويجعل الفرح رفيق دربج.",
+      "وجودج بحياتي نعمة أحمد ربي عليها بكل يوم.",
+      "وإذا للعمر سنين كثيرة، أبي كل سنيني الجاية يكون لج فيها نصيب."
+    ];
+
+    const heartCoords = [
+      [50, 84], [32, 68], [68, 68], [18, 46], [82, 46],
+      [25, 25], [42, 30], [58, 30], [75, 25], [50, 44]
+    ];
+
+    const heartSky = document.getElementById("heartSky");
+    const quoteBox = document.getElementById("quoteBox");
+    const starCount = document.getElementById("starCount");
+    const clicked = new Set();
+
+    quotes.forEach((q, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "star-btn";
+      btn.textContent = "✦";
+      const [x, y] = heartCoords[idx];
+      btn.style.left = x + "%";
+      btn.style.top = y + "%";
+      btn.addEventListener("click", () => {
+        btn.classList.add("active");
+        clicked.add(idx);
+        starCount.textContent = clicked.size;
+        quoteBox.textContent = q;
+        burstFireworks(1);
+      });
+      heartSky.appendChild(btn);
+    });
+
+    const audioEl = document.getElementById("audioEl");
+    const playBtn = document.getElementById("playBtn");
+    const disc = document.getElementById("disc");
+    const audioStatus = document.getElementById("audioStatus");
+    const audioFile = document.getElementById("audioFile");
+
+    audioFile.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      audioEl.src = URL.createObjectURL(file);
+      audioStatus.textContent = "تم تحميل الملف: " + file.name;
+      audioEl.play().catch(() => {});
+    });
+
+    playBtn.addEventListener("click", async () => {
+      if (audioEl.paused) {
+        try {
+          await audioEl.play();
+          playBtn.textContent = "إيقاف";
+          disc.classList.add("spin");
+          audioStatus.textContent = "يتم التشغيل الآن";
+        } catch {
+          audioStatus.textContent = "ملف song.mp3 غير موجود بعد — ارفعيه أو اختر ملف من الجهاز";
+        }
+      } else {
+        audioEl.pause();
+        playBtn.textContent = "تشغيل";
+        disc.classList.remove("spin");
+        audioStatus.textContent = "متوقف مؤقتاً";
+      }
+    });
+
+    const canvas = document.getElementById("fx");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    const resize = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+    resize();
+    addEventListener("resize", resize);
+
+    function burstFireworks(count = 3) {
+      const colors = ["#ff5d8f", "#ffd166", "#80ffdb", "#bdb2ff", "#ffffff"];
+      for (let c = 0; c < count; c++) {
+        const cx = Math.random() * canvas.width;
+        const cy = Math.random() * canvas.height * 0.55 + 40;
+        for (let i = 0; i < 28; i++) {
+          const ang = (Math.PI * 2 * i) / 28;
+          const spd = Math.random() * 4 + 1.5;
+          particles.push({
+            x: cx, y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 60,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      }
+    }
+
+    (function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter(p => p.life > 0);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.05;
+        p.life--;
+        ctx.globalAlpha = Math.max(0, p.life / 60);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
